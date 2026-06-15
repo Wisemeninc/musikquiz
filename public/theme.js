@@ -6,7 +6,9 @@
     dark: 'OnlyMIP',
     ua:   'SLAVA MIP',
     tpb:  'The MIP Bay',
-    ph:   'MIPHUB'
+    ph:   'MIPHUB',
+    spo:  'MIPify',
+    yt:   'MIPTube'
   };
 
   // Suffix per page variant
@@ -23,7 +25,7 @@
     document.documentElement.setAttribute('data-theme', theme === 'dark' ? '' : theme);
 
     // Swap logo src on all logo images
-    var logos = { ua: '/logo-ua.svg', tpb: '/logo-tpb.svg', ph: '/logo-ph.svg' };
+    var logos = { ua: '/logo-ua.svg', tpb: '/logo-tpb.svg', ph: '/logo-ph.svg', spo: '/logo-spo.svg', yt: '/logo-yt.svg' };
     var logoSrc = logos[theme] || '/logo.svg';
     document.querySelectorAll('.logo-img').forEach(function (img) {
       img.src = logoSrc;

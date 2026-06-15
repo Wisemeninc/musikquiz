@@ -104,6 +104,58 @@
   --btn-primary-text: #fff;
 }
 
+[data-theme="spo"] {
+  --bg:               #121212;
+  --card-bg:          #181818;
+  --input-bg:         #242424;
+  --hover-bg:         #2a2a2a;
+  --text-primary:     #ffffff;
+  --text-muted:       #b3b3b3;
+  --text-dim:         #8a8a8a;
+  --text-dimmer:      #5a5a5a;
+  --placeholder:      #6a6a6a;
+  --accent:           #1ed760;
+  --accent-hover:     #1fdf64;
+  --accent-light:     #45e57f;
+  --accent-rgb:       30, 215, 96;
+  --border:           rgba(30, 215, 96, 0.15);
+  --border-hover:     rgba(30, 215, 96, 0.30);
+  --border-nav:       rgba(30, 215, 96, 0.22);
+  --border-nav-hover: rgba(30, 215, 96, 0.50);
+  --input-border:     rgba(30, 215, 96, 0.20);
+  --border-subtle:    rgba(30, 215, 96, 0.10);
+  --btn-sec-bg:       #242424;
+  --btn-sec-hover:    #2e2e2e;
+  --progress-bg:      #2a2a2a;
+  --btn-primary-text: #06210f;
+}
+
+[data-theme="yt"] {
+  --bg:               #f9f9f9;
+  --card-bg:          #ffffff;
+  --input-bg:         #f2f2f2;
+  --hover-bg:         #ececec;
+  --text-primary:     #0f0f0f;
+  --text-muted:       #606060;
+  --text-dim:         #808080;
+  --text-dimmer:      #aaaaaa;
+  --placeholder:      #909090;
+  --accent:           #ff0000;
+  --accent-hover:     #cc0000;
+  --accent-light:     #ff3333;
+  --accent-rgb:       255, 0, 0;
+  --border:           rgba(0, 0, 0, 0.10);
+  --border-hover:     rgba(255, 0, 0, 0.40);
+  --border-nav:       rgba(0, 0, 0, 0.12);
+  --border-nav-hover: rgba(255, 0, 0, 0.55);
+  --input-border:     rgba(0, 0, 0, 0.14);
+  --border-subtle:    rgba(0, 0, 0, 0.07);
+  --btn-sec-bg:       #f2f2f2;
+  --btn-sec-hover:    #e5e5e5;
+  --progress-bg:      #e5e5e5;
+  --btn-primary-text: #ffffff;
+}
+
 /* ── Reset ────────────────────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
@@ -1370,6 +1422,98 @@ body.flash-wrong   { animation: flash-red 1s ease-out; }
   [data-theme="ph"] body::before { animation: none; }
 }
 
+/* ─── SPO theme (MIPify): Spotify near-black with green glow + equalizer ───── */
+[data-theme="spo"] body {
+  background-color: #121212;
+  background-image:
+    /* green glow bleeding down from the top, Spotify-style */
+    radial-gradient(1000px 420px at 50% -160px, rgba(30, 215, 96, 0.22), transparent 70%),
+    radial-gradient(680px 480px at 100% 0%, rgba(30, 215, 96, 0.08), transparent 70%),
+    linear-gradient(180deg, #0a0a0a 0%, #121212 45%, #181818 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+/* brand title: bold Spotify green */
+[data-theme="spo"] h1 .brand-text {
+  font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(180deg, #45e57f 0%, #1ed760 55%, #14a850 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(30, 215, 96, 0.35));
+}
+[data-theme="spo"] .card {
+  background: rgba(24, 24, 24, 0.92);
+  border-color: rgba(30, 215, 96, 0.20);
+  box-shadow: 0 0 28px rgba(30, 215, 96, 0.06), 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+[data-theme="spo"] .card:hover { border-color: rgba(30, 215, 96, 0.40); }
+[data-theme="spo"] .card > h2::before {
+  content: '\266B  ';
+  color: #1ed760;
+  font-size: 0.85em;
+}
+/* pill-shaped Spotify green primary buttons */
+[data-theme="spo"] .btn-primary {
+  background: #1ed760;
+  color: #06210f;
+  font-weight: 700;
+  border-radius: 500px;
+  box-shadow: 0 2px 14px rgba(30, 215, 96, 0.35);
+}
+[data-theme="spo"] .btn-primary:hover {
+  background: #1fdf64;
+  box-shadow: 0 4px 22px rgba(30, 215, 96, 0.55);
+}
+
+/* ─── YT theme (MIPTube): YouTube white UI with red glow + play button ─────── */
+[data-theme="yt"] body {
+  background-color: #f9f9f9;
+  background-image:
+    /* red glow bleeding down from the top */
+    radial-gradient(1000px 420px at 50% -170px, rgba(255, 0, 0, 0.12), transparent 70%),
+    radial-gradient(680px 480px at 100% 0%, rgba(255, 0, 0, 0.05), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f9f9f9 45%, #f4f4f4 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+/* brand title: bold YouTube red */
+[data-theme="yt"] h1 .brand-text {
+  font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(180deg, #ff3b3b 0%, #ff0000 55%, #cc0000 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 2px rgba(255, 0, 0, 0.20));
+}
+[data-theme="yt"] .card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.10);
+  box-shadow: 0 1px 3px rgba(15, 15, 15, 0.08), 0 10px 26px rgba(15, 15, 15, 0.05);
+}
+[data-theme="yt"] .card:hover { border-color: rgba(255, 0, 0, 0.35); }
+[data-theme="yt"] .card > h2::before {
+  content: '\25B6  ';
+  color: #ff0000;
+  font-size: 0.8em;
+}
+/* pill-shaped YouTube red primary buttons */
+[data-theme="yt"] .btn-primary {
+  background: #ff0000;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 500px;
+  box-shadow: 0 2px 14px rgba(255, 0, 0, 0.30);
+}
+[data-theme="yt"] .btn-primary:hover {
+  background: #cc0000;
+  box-shadow: 0 4px 22px rgba(255, 0, 0, 0.45);
+}
+
 /* ─── Default theme (OnlyMIP): authentic OnlyFans light UI ─────────────────── */
 html[data-theme=""] body,
 html:not([data-theme]) body {
@@ -1536,9 +1680,52 @@ html:not([data-theme]) body::after {
   50%      { filter: drop-shadow(0 0 56px rgba(255, 144, 0, 0.72)); }
 }
 
+/* SPO: glowing green equalizer pulsing along the bottom */
+[data-theme="spo"] body::after {
+  content: '';
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: 460px;
+  height: 200px;
+  margin-left: -230px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/img/spo-bars.svg') no-repeat center bottom / contain;
+  transform-origin: bottom center;
+  animation: spo-eq 1.6s ease-in-out infinite;
+  opacity: 0.8;
+}
+@keyframes spo-eq {
+  0%, 100% { transform: scaleY(0.78); filter: drop-shadow(0 0 18px rgba(30, 215, 96, 0.35)); }
+  50%      { transform: scaleY(1);    filter: drop-shadow(0 0 40px rgba(30, 215, 96, 0.65)); }
+}
+
+/* YT: big red play button pulsing in the lower-right corner */
+[data-theme="yt"] body::after {
+  content: '';
+  position: fixed;
+  right: -50px;
+  bottom: -30px;
+  width: 380px;
+  height: 266px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/img/yt-play.svg') no-repeat center / contain;
+  opacity: 0.16;
+  transform-origin: bottom right;
+  animation: yt-pulse 3.2s ease-in-out infinite;
+}
+@keyframes yt-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.14; }
+  50%      { transform: scale(1.05); opacity: 0.26; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-theme="ua"] body::after,
-  [data-theme="ph"] body::after { animation: none; }
+  [data-theme="ph"] body::after,
+  [data-theme="spo"] body::after,
+  [data-theme="yt"] body::after { animation: none; }
 }
 
 /* ─── Name That Tune ──────────────────────────────────────────────────────── */

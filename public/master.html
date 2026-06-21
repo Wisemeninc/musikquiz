@@ -143,6 +143,13 @@
           <button class="btn btn-secondary" onclick="sfxSadTrombone()">&#128577; Sad Trombone</button>
           <button class="btn btn-secondary" onclick="sfxFanfare()">&#127881; Fanfare</button>
           <button class="btn btn-secondary" onclick="sfxFyret()">&#128293; Du er fyret</button>
+          <button class="btn btn-secondary" onclick="sfxFyretLong()">&#128293; Du er fyret (lang)</button>
+          <button class="btn btn-secondary" onclick="sfxYoureFired()">&#128110; You're fired</button>
+          <button class="btn btn-secondary" onclick="sfxPantoClowns()">&#129313; Panto Clowns</button>
+          <button class="btn btn-secondary" onclick="sfxCircusMarch()">&#127914; Circus March</button>
+          <button class="btn btn-secondary" onclick="sfxRubberChicken()">&#128020; Rubber Chicken</button>
+          <button class="btn btn-secondary" onclick="sfxClownComeHere()">&#127917; Clown Come Here</button>
+          <button class="btn btn-secondary" onclick="sfxEvilLaugh()">&#128520; Evil Laugh</button>
         </div>
       </div>
 
@@ -296,11 +303,67 @@
       fyretAudio.play().catch(() => {});
     }
 
+    // "Du er så fyret" — extended cut from the original reel
+    let fyretLongAudio = null;
+    function sfxFyretLong() {
+      if (!fyretLongAudio) fyretLongAudio = new Audio('/sfx/fyret-long.m4a');
+      fyretLongAudio.currentTime = 0;
+      fyretLongAudio.play().catch(() => {});
+    }
+
     window.sfxAirhorn = sfxAirhorn;
     window.sfxDrumroll = sfxDrumroll;
     window.sfxSadTrombone = sfxSadTrombone;
     window.sfxFanfare = sfxFanfare;
+    // "You're fired" — first hit from a Trump/Apprentice short
+    let youreFiredAudio = null;
+    function sfxYoureFired() {
+      if (!youreFiredAudio) youreFiredAudio = new Audio('/sfx/youre-fired.m4a');
+      youreFiredAudio.currentTime = 0;
+      youreFiredAudio.play().catch(() => {});
+    }
+
+    // Pixabay sound effects
+    let pantoClownsAudio = null;
+    function sfxPantoClowns() {
+      if (!pantoClownsAudio) pantoClownsAudio = new Audio('/sfx/panto-clowns.m4a');
+      pantoClownsAudio.currentTime = 0;
+      pantoClownsAudio.play().catch(() => {});
+    }
+    let circusMarchAudio = null;
+    function sfxCircusMarch() {
+      if (!circusMarchAudio) circusMarchAudio = new Audio('/sfx/circus-march.m4a');
+      circusMarchAudio.currentTime = 0;
+      circusMarchAudio.play().catch(() => {});
+    }
+    let rubberChickenAudio = null;
+    function sfxRubberChicken() {
+      if (!rubberChickenAudio) rubberChickenAudio = new Audio('/sfx/rubber-chicken.m4a');
+      rubberChickenAudio.currentTime = 0;
+      rubberChickenAudio.play().catch(() => {});
+    }
+
     window.sfxFyret = sfxFyret;
+    window.sfxFyretLong = sfxFyretLong;
+    window.sfxYoureFired = sfxYoureFired;
+    let clownComeHereAudio = null;
+    function sfxClownComeHere() {
+      if (!clownComeHereAudio) clownComeHereAudio = new Audio('/sfx/clown-come-here.m4a');
+      clownComeHereAudio.currentTime = 0;
+      clownComeHereAudio.play().catch(() => {});
+    }
+    let evilLaughAudio = null;
+    function sfxEvilLaugh() {
+      if (!evilLaughAudio) evilLaughAudio = new Audio('/sfx/evil-laugh.m4a');
+      evilLaughAudio.currentTime = 0;
+      evilLaughAudio.play().catch(() => {});
+    }
+
+    window.sfxPantoClowns = sfxPantoClowns;
+    window.sfxCircusMarch = sfxCircusMarch;
+    window.sfxRubberChicken = sfxRubberChicken;
+    window.sfxClownComeHere = sfxClownComeHere;
+    window.sfxEvilLaugh = sfxEvilLaugh;
 
     // Global flags shared between top-level and initMaster scopes
     // (must be at top-level so Spotify SDK can find this callback when it loads)

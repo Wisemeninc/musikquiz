@@ -102,29 +102,37 @@ const SPOTIFY_SCOPES = 'streaming user-read-email user-read-private user-modify-
 const oauthStates = new Map();
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
-function rememberOAuthState(state) {
-  oauthStates.set(state, Date.now() + OAUTH_STATE_TTL_MS);
+// Only allow returning to a same-origin path (no open redirects).
+function sanitizeReturnPath(p) {
+  if (typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//')) return '/';
+  return p;
+}
+
+function rememberOAuthState(state, returnTo) {
+  oauthStates.set(state, { expiry: Date.now() + OAUTH_STATE_TTL_MS, returnTo: sanitizeReturnPath(returnTo) });
   // Opportunistic cleanup of expired states
   if (oauthStates.size > 100) {
     const now = Date.now();
-    for (const [s, expiry] of oauthStates) {
-      if (expiry < now) oauthStates.delete(s);
+    for (const [s, entry] of oauthStates) {
+      if (entry.expiry < now) oauthStates.delete(s);
     }
   }
 }
 
+// Returns { returnTo } on success, or null if the state is missing/expired/reused.
 function consumeOAuthState(state) {
-  if (typeof state !== 'string' || !state) return false;
-  const expiry = oauthStates.get(state);
-  if (!expiry) return false;
+  if (typeof state !== 'string' || !state) return null;
+  const entry = oauthStates.get(state);
+  if (!entry) return null;
   oauthStates.delete(state);  // one-time use
-  return Date.now() < expiry;
+  if (Date.now() >= entry.expiry) return null;
+  return { returnTo: entry.returnTo };
 }
 
 app.get('/auth/spotify', (req, res) => {
   const redirectUri = `${req.protocol}://${req.get('host')}/auth/spotify/callback`;
   const state = crypto.randomBytes(16).toString('hex');
-  rememberOAuthState(state);
+  rememberOAuthState(state, req.query.return);
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: SPOTIFY_CLIENT_ID,
@@ -136,38 +144,48 @@ app.get('/auth/spotify', (req, res) => {
   res.redirect(`https://accounts.spotify.com/authorize?${params}`);
 });
 
-function authResultPage(payload, origin) {
+// Same-window page: runs in the user's own tab (top-level, same-origin), so it
+// can write localStorage directly and persistently — no popup, no window.opener,
+// no postMessage, no cross-window storage event. This is what makes Brave (and
+// other privacy-hardened browsers) work reliably.
+function authRedirectPage(payload, returnTo) {
   const payloadJson = JSON.stringify(payload);
-  const originJson = JSON.stringify(origin);
+  const returnJson = JSON.stringify(sanitizeReturnPath(returnTo));
+  const ok = payload.type === 'spotify-auth-success';
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Spotify Auth</title>
 <style>body{font-family:system-ui,sans-serif;background:#121212;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px}</style>
-</head><body><div><h2>${payload.type === 'spotify-auth-success' ? 'Connected!' : 'Auth failed'}</h2><p id="msg">You can close this window.</p></div>
+</head><body><div><h2>${ok ? 'Connected!' : 'Auth failed'}</h2><p id="msg">Returning to the quiz&hellip;</p></div>
 <script>
 (function(){
   var payload = ${payloadJson};
-  var targetOrigin = ${originJson};
-  // Channel 1: localStorage (works cross-window in Brave / strict browsers)
-  try { localStorage.setItem('spotify_auth_pending', JSON.stringify(Object.assign({ts: Date.now()}, payload))); } catch(e){}
-  // Channel 2: postMessage to opener (works in Chrome/Firefox)
-  try { if (window.opener && !window.opener.closed) { window.opener.postMessage(payload, targetOrigin); } } catch(e){}
-  // Try to close; if blocked, message stays visible
-  setTimeout(function(){ try { window.close(); } catch(e){} }, 150);
-  setTimeout(function(){ if (!window.closed) { document.getElementById('msg').textContent = 'Done. You can close this window.'; } }, 600);
+  var returnTo = ${returnJson};
+  try {
+    if (payload.type === 'spotify-auth-success') {
+      localStorage.setItem('spotify_access_token', payload.access_token);
+      if (payload.refresh_token) localStorage.setItem('spotify_refresh_token', payload.refresh_token);
+      localStorage.setItem('spotify_token_expiry', String(Date.now() + payload.expires_in * 1000));
+    } else {
+      returnTo += (returnTo.indexOf('#') === -1 ? '#' : '&') + 'spotify_error=' + encodeURIComponent(payload.error || 'auth_failed');
+    }
+  } catch(e){}
+  location.replace(returnTo);
 })();
 </script></body></html>`;
 }
 
 app.get('/auth/spotify/callback', async (req, res) => {
   const { code, error, state } = req.query;
-  const origin = `${req.protocol}://${req.get('host')}`;
+
+  // CSRF protection: state must match one we issued and is not expired/reused.
+  // Consuming it also gives us the page to redirect back to.
+  const stateEntry = consumeOAuthState(state);
+  if (!stateEntry) {
+    return res.send(authRedirectPage({ type: 'spotify-auth-error', error: 'Invalid or expired state (possible CSRF attempt)' }, '/'));
+  }
+  const returnTo = stateEntry.returnTo;
 
   if (error) {
-    return res.send(authResultPage({ type: 'spotify-auth-error', error: String(error) }, origin));
-  }
-
-  // CSRF protection: state must match one we issued and is not expired/reused
-  if (!consumeOAuthState(state)) {
-    return res.send(authResultPage({ type: 'spotify-auth-error', error: 'Invalid or expired state (possible CSRF attempt)' }, origin));
+    return res.send(authRedirectPage({ type: 'spotify-auth-error', error: String(error) }, returnTo));
   }
 
   const redirectUri = `${req.protocol}://${req.get('host')}/auth/spotify/callback`;
@@ -187,16 +205,16 @@ app.get('/auth/spotify/callback', async (req, res) => {
   });
 
   if (!tokenRes.ok) {
-    return res.send(authResultPage({ type: 'spotify-auth-error', error: 'Token exchange failed' }, origin));
+    return res.send(authRedirectPage({ type: 'spotify-auth-error', error: 'Token exchange failed' }, returnTo));
   }
 
   const data = await tokenRes.json();
-  res.send(authResultPage({
+  res.send(authRedirectPage({
     type: 'spotify-auth-success',
     access_token: data.access_token,
     refresh_token: data.refresh_token,
     expires_in: data.expires_in
-  }, origin));
+  }, returnTo));
 });
 
 app.post('/auth/spotify/refresh', express.json(), async (req, res) => {

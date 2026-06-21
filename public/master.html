@@ -474,45 +474,23 @@
     }
 
     function loginSpotify() {
-      const w = 450, h = 600;
-      const left = (screen.width - w) / 2;
-      const top = (screen.height - h) / 2;
-      // Clear any stale pending result before opening popup
-      try { localStorage.removeItem('spotify_auth_pending'); } catch(e){}
-      window.open('/auth/spotify', 'spotify-auth', `width=${w},height=${h},left=${left},top=${top}`);
+      // Full-page redirect (no popup): the OAuth callback runs in this same tab,
+      // writes the token to localStorage directly, and redirects back here. This
+      // avoids window.opener / postMessage / cross-window storage events, which
+      // are unreliable in Brave and other privacy-hardened browsers.
+      const returnTo = window.location.pathname + window.location.search;
+      window.location.href = '/auth/spotify?return=' + encodeURIComponent(returnTo);
     }
 
-    function handleSpotifyAuthResult(data) {
-      if (!data || !data.type) return;
-      if (data.type === 'spotify-auth-success') {
-        spotifyAccessToken = data.access_token;
-        spotifyRefreshToken = data.refresh_token;
-        spotifyTokenExpiry = Date.now() + data.expires_in * 1000;
-        localStorage.setItem('spotify_access_token', spotifyAccessToken);
-        localStorage.setItem('spotify_refresh_token', spotifyRefreshToken);
-        localStorage.setItem('spotify_token_expiry', spotifyTokenExpiry.toString());
-        initSpotifyPlayer();
-        updateAuthUI(true);
-      } else if (data.type === 'spotify-auth-error') {
-        alert('Spotify login failed: ' + data.error);
+    // Surface an auth error passed back via the URL hash (e.g. user denied access)
+    if (window.location.hash.indexOf('spotify_error=') !== -1) {
+      const m = window.location.hash.match(/spotify_error=([^&]+)/);
+      if (m) {
+        try { alert('Spotify login failed: ' + decodeURIComponent(m[1])); } catch(e){}
       }
+      // Strip the hash so it doesn't re-alert on reload
+      history.replaceState(null, '', window.location.pathname + window.location.search);
     }
-
-    // Channel 1: postMessage from popup (Chrome/Firefox)
-    window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin) return;
-      handleSpotifyAuthResult(event.data);
-    });
-
-    // Channel 2: storage event from popup (Brave / browsers that null window.opener)
-    window.addEventListener('storage', (event) => {
-      if (event.key !== 'spotify_auth_pending' || !event.newValue) return;
-      try {
-        const data = JSON.parse(event.newValue);
-        localStorage.removeItem('spotify_auth_pending');
-        handleSpotifyAuthResult(data);
-      } catch(e){}
-    });
 
     async function refreshSpotifyToken() {
       const res = await fetch('/auth/spotify/refresh', {
